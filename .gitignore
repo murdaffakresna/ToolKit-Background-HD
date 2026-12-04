@@ -1,0 +1,11 @@
+# Python runtime and generated/local files
+python312/
+.venv/
+venv/
+model-cache/
+__pycache__/
+*.py[cod]
+startup-*.log
+output/
+*.onnx
+
