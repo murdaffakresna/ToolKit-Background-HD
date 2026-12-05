@@ -1,34 +1,39 @@
 # Background & Full HD Toolkit
 
-Toolkit lokal untuk menghapus background gambar, meninjau hasil, mengoreksi bagian yang terlewat dengan kuas, dan menyiapkan PNG Full HD.
+Toolkit untuk menghapus background, melihat preview, memperbaiki bagian yang terlewat dengan kuas, dan membuat aset PNG Full HD.
 
-## Persyaratan Python
+## Deploy ke Render
 
-Repo ini khusus untuk **Python 3.12** (>=3.12,<3.13). Python 3.15 dan versi lain tidak didukung untuk menjalankan toolkit ini.
+Repo ini sudah memiliki `render.yaml` untuk membuat Python web service. Di Render, pilih **New > Blueprint**, hubungkan repo GitHub ini, lalu deploy Blueprint.
 
-## Menjalankan dari GitHub
+Konfigurasi menggunakan Python 3.12, `PORT` dari Render, bind ke `0.0.0.0`, dan health check `/healthz`. Model online memakai `u2netp` yang lebih ringan; pemrosesan gambar dibatasi 20 MB per request.
 
-1. Install **Python 3.12** untuk Windows.
-2. Unduh repo ini atau clone dengan Git.
-3. Klik dua kali Start-App.bat. Pada pemakaian pertama, launcher membuat virtual environment Python 3.12 dan memasang dependensi.
-4. Jendela terminal harus tetap terbuka. Browser akan menuju http://127.0.0.1:8765.
+Aplikasi web mengirim gambar ke server Render untuk diproses. Hasil ZIP dikirim kembali sebagai unduhan dan tidak disimpan sebagai file hasil di server. Model disimpan di filesystem sementara, jadi Render dapat mengunduh ulang model setelah restart. Render Free dapat sleep ketika tidak aktif dan cold start dapat memakan waktu; RAM 512 MB pada paket Free mungkin terbatas untuk inferensi gambar.
 
-Koneksi internet diperlukan untuk pemasangan dependensi dan unduhan model pertama. Runtime Python portabel dan file model AI besar tidak disertakan di repo; launcher menggunakan Python 3.12 yang terpasang di komputer.
+## Menjalankan lokal di Windows
+
+1. Pasang Python 3.12.
+2. Klik dua kali `Start-App.bat`.
+3. Biarkan terminal tetap terbuka. Browser membuka `http://127.0.0.1:8765`.
+
+Di Windows, hasil tetap disimpan di `D:\BackgroundToolkit\hasil`.
 
 ## Menggunakan aplikasi
 
-1. Pilih satu atau beberapa gambar, atau centang opsi folder untuk memilih semua gambar di folder.
-2. Pilih orientasi kanvas, posisi aset, serta latar transparan, putih, atau hitam.
+1. Pilih satu atau beberapa gambar.
+2. Pilih orientasi kanvas, posisi aset, dan latar transparan, putih, atau hitam.
 3. Tekan **Hapus Background & Tampilkan Preview**.
-4. Tinjau hasil pada pola kotak-kotak. Gunakan **Hapus sisa** untuk membuang background yang tertinggal atau **Pulihkan subjek** untuk mengembalikan bagian subjek yang ikut terhapus. Sesuaikan ukuran kuas; **Reset gambar ini** mengembalikan hasil awal untuk gambar terpilih.
-5. Tekan **Simpan PNG & Full HD ke D:**. PNG transparan resolusi asli, PNG Full HD, dan ZIP disimpan di subfolder baru D:\BackgroundToolkit\hasil.
+4. Gunakan **Hapus sisa** untuk menghapus background tertinggal atau **Pulihkan subjek** untuk mengembalikan bagian yang ikut terhapus. Atur ukuran kuas atau tekan **Reset gambar ini**.
+5. Tekan **Simpan PNG & Full HD**. ZIP berisi PNG transparan resolusi asli dan PNG Full HD.
 
-Landscape memakai kanvas 1920 × 1080 dan portrait 1080 × 1920. Gambar kecil tidak diperbesar agar tidak tampak pecah. Model disimpan di D:\BackgroundToolkit\model-cache.
+Kanvas landscape berukuran 1920 × 1080; portrait 1080 × 1920. Gambar kecil tidak diperbesar agar tidak pecah.
 
 ## Isi repo
 
-- app.py — aplikasi browser lokal dan pemrosesan gambar.
-- toolkit.py — antarmuka perintah alternatif.
-- requirements.txt — dependensi Python.
-- pyproject.toml — menetapkan rentang versi Python 3.12.
-- Start-App.bat — setup environment dan launcher Windows.
+- `app.py` — web app dan pemrosesan gambar.
+- `toolkit.py` — antarmuka perintah alternatif.
+- `requirements.txt` — dependensi Python.
+- `pyproject.toml` dan `.python-version` — menetapkan Python 3.12.
+- `render.yaml` — konfigurasi deploy Render.
+- `Start-App.bat` — launcher lokal Windows.
+
