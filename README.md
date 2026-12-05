@@ -18,9 +18,9 @@ Repo menetapkan Python 3.12. Render memberikan PORT otomatis. Di website, gambar
 
 ## Menjalankan lokal di Windows
 
-1. Pasang Python 3.12.
-2. Klik dua kali Start-App.bat.
-3. Biarkan terminal tetap terbuka. Browser membuka `http://127.0.0.1:8765`.
+1. Klik dua kali `Start-App.bat`.
+2. Saat pertama kali dijalankan, launcher menyiapkan Python 3.12 portable dan memasang dependensi. Pastikan komputer terhubung ke internet; proses pertama dapat memakan waktu.
+3. Biarkan jendela PowerShell tetap terbuka. Aplikasi membuka `http://127.0.0.1:8765`; jika browser tidak terbuka otomatis, masukkan alamat itu secara manual.
 
 Di Windows, hasil disimpan di `D:\BackgroundToolkit\hasil` dan model ada di `D:\BackgroundToolkit\model-cache`.
 
