@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove image backgrounds and prepare transparent Full HD canvases."""
+"""Remove image backgrounds and prepare transparent HD canvases."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageColor, ImageOps
+from PIL import Image, ImageOps
 from rembg import new_session, remove
 
 SUPPORTED = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
@@ -15,15 +15,16 @@ SUPPORTED = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Remove image backgrounds and export transparent Full HD assets."
+        description="Remove image backgrounds and export transparent HD assets."
     )
     parser.add_argument("input", type=Path, help="Image file or folder of images")
     parser.add_argument("--out", type=Path, default=Path("output"), help="Output folder (default: output)")
-    parser.add_argument("--size", choices=("landscape", "portrait"), default="landscape",
-                        help="Full HD canvas orientation (default: landscape)")
+    parser.add_argument("--resolution", choices=("fhd", "2k", "4k"), default="fhd",
+                        help="Canvas resolution: fhd, 2k, or 4k (default: fhd)")
+    parser.add_argument("--orientation", choices=("landscape", "portrait"), default="landscape",
+                        help="Canvas orientation (default: landscape)")
     parser.add_argument("--position", choices=("center", "top", "bottom"), default="center",
                         help="Vertical placement on canvas (default: center)")
-    parser.add_argument("--background", help="Optional canvas color, e.g. #FFFFFF or white")
     parser.add_argument("--model", default="u2net", help="rembg model (default: u2net)")
     return parser.parse_args()
 
@@ -41,8 +42,11 @@ def input_images(source: Path) -> list[Path]:
     raise ValueError(f"Input path does not exist: {source}")
 
 
-def fullhd_canvas(subject: Image.Image, orientation: str, position: str, background: str | None) -> Image.Image:
-    canvas_size = (1920, 1080) if orientation == "landscape" else (1080, 1920)
+def asset_canvas(subject: Image.Image, resolution: str, orientation: str, position: str) -> Image.Image:
+    sizes = {"fhd": (1920, 1080), "2k": (2560, 1440), "4k": (3840, 2160)}
+    canvas_size = sizes[resolution]
+    if orientation == "portrait":
+        canvas_size = (canvas_size[1], canvas_size[0])
     canvas = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
     subject = ImageOps.exif_transpose(subject).convert("RGBA")
     # Fit without upscaling so low-resolution originals are not artificially enlarged.
@@ -57,14 +61,6 @@ def fullhd_canvas(subject: Image.Image, orientation: str, position: str, backgro
     else:
         y = (canvas.height - subject.height) // 2
     canvas.alpha_composite(subject, (x, y))
-    if background:
-        try:
-            color = ImageColor.getcolor(background, "RGBA")
-        except ValueError as exc:
-            raise ValueError(f"Invalid background color: {background}") from exc
-        flat = Image.new("RGBA", canvas_size, color)
-        flat.alpha_composite(canvas)
-        canvas = flat
     return canvas
 
 
@@ -75,8 +71,8 @@ def process(path: Path, args: argparse.Namespace, session) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     stem = path.stem
     cutout.save(args.out / f"{stem}_no_bg.png", "PNG")
-    fullhd_canvas(cutout, args.size, args.position, args.background).save(
-        args.out / f"{stem}_fullhd.png", "PNG"
+    asset_canvas(cutout, args.resolution, args.orientation, args.position).save(
+        args.out / f"{stem}_{args.resolution}.png", "PNG"
     )
     print(f"Selesai: {path.name}")
 
