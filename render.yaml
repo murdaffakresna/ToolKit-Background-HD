@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: toolkit-background-hd
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /healthz
+
